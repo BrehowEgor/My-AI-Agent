@@ -18,7 +18,7 @@
 | **CPU** (`ai-agent:offline`) | Linux x86‑64 или Windows x86‑64 с Docker Desktop в режиме Linux-контейнеров | Docker с Compose V2 и достаточно оперативной памяти под модель и контекст. Видеокарта не нужна.                                                     |
 | **CUDA** (`ai-agent:cuda`)   | Linux x86‑64 или Windows x86‑64 с Docker Desktop и WSL 2                    | Docker Compose 2.30+, совместимая NVIDIA GPU и драйвер для CUDA 12.8; на Linux также NVIDIA Container Toolkit, на Windows — поддержка CUDA в WSL 2. |
 
-
+[Скачать AI-Agent — CPU](https://github.com/BrehowEgor/My-AI-Agent/releases/download/v1.0.0/ai-agent-cpu.zip)
 ### 1. Подготовьте папку запуска
 
 Распакуйте комплект CPU **или** CUDA в отдельную папку. Внутри должны быть `.env.example`, `compose.yaml` и соответствующий архив `.tar`. В CUDA-комплекте также нужен `compose.cuda.yaml`. Архив `.tar` вручную не распаковывайте.
@@ -134,3 +134,10 @@ docker compose -f compose.yaml -f compose.cuda.yaml up -d --no-build
 | `chat/migrations/`, `chat/tests.py` | Схема базы и тесты |
 | `Dockerfile*`, `compose*.yaml` | Docker-сборка и запуск |
 
+## Скачать готовый образ
+
+- **[Скачать CPU-комплект — `ai-agent-cpu.zip`](https://github.com/BrehowEgor/My-AI-Agent/releases/download/v1.0.0/ai-agent-cpu.zip)** — для Windows и Linux на x86‑64, видеокарта не нужна.
+- **CUDA для NVIDIA** — готовый архив пока не опубликован. Можно [собрать образ из исходников](#сборка-из-исходников-nvidia-gpu).
+- **[Все релизы My-AI-Agent](https://github.com/BrehowEgor/My-AI-Agent/releases)** — версии и доступные файлы.
+
+После скачивания распакуйте ZIP и следуйте разделу [«Запуск готового образа»](#запуск-готового-образа). Модели в комплект не входят: подключите свою папку с `.gguf`.
