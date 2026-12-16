@@ -134,10 +134,7 @@ docker compose -f compose.yaml -f compose.cuda.yaml up -d --no-build
 | `chat/migrations/`, `chat/tests.py` | Схема базы и тесты |
 | `Dockerfile*`, `compose*.yaml` | Docker-сборка и запуск |
 
-## Скачать готовый образ
+## Релизы проекта
 
-- **[Скачать CPU-комплект — `ai-agent-cpu.zip`](https://github.com/BrehowEgor/My-AI-Agent/releases/download/v1.0.0/ai-agent-cpu.zip)** — для Windows и Linux на x86‑64, видеокарта не нужна.
-- **CUDA для NVIDIA** — готовый архив пока не опубликован. Можно [собрать образ из исходников](#сборка-из-исходников-nvidia-gpu).
-- **[Все релизы My-AI-Agent](https://github.com/BrehowEgor/My-AI-Agent/releases)** — версии и доступные файлы.
+ **[Все релизы My-AI-Agent](https://github.com/BrehowEgor/My-AI-Agent/releases)** — версии и доступные файлы.
 
-После скачивания распакуйте ZIP и следуйте разделу [«Запуск готового образа»](#запуск-готового-образа). Модели в комплект не входят: подключите свою папку с `.gguf`.
