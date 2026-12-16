@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="375 106 786 780">
+  <defs>
+    <mask id="node-cutouts" maskUnits="userSpaceOnUse" x="375" y="106" width="786" height="780">
+      <rect x="375" y="106" width="786" height="780" fill="white"/>
+      <g fill="black"><circle cx="768" cy="190" r="44"/><circle cx="459" cy="352" r="44"/><circle cx="1077" cy="352" r="44"/><circle cx="459" cy="640" r="43"/><circle cx="724" cy="789" r="36"/></g>
+    </mask>
+    <linearGradient id="network" x1="5%" x2="95%" y1="70%" y2="20%">
+      <stop stop-color="#3457e4"/><stop offset=".56" stop-color="#4736da"/><stop offset="1" stop-color="#a445f0"/>
+    </linearGradient>
+    <linearGradient id="base" x1="5%" x2="95%" y1="70%" y2="10%">
+      <stop stop-color="#4855f6"/><stop offset=".55" stop-color="#3321ab"/><stop offset="1" stop-color="#7932ea"/>
+    </linearGradient>
+    <linearGradient id="face" x1="0%" x2="100%" y1="66%" y2="36%">
+      <stop stop-color="#4980f9"/><stop offset=".5" stop-color="#3435c5"/><stop offset="1" stop-color="#5120bd"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="38%" x2="68%" y1="0%" y2="100%">
+      <stop stop-color="#6848ed"/><stop offset="1" stop-color="#d587f7"/>
+    </linearGradient>
+    <linearGradient id="node" x1="0%" x2="100%" y1="100%" y2="0%">
+      <stop stop-color="#2f38d3"/><stop offset="1" stop-color="#7c43f2"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#network)" stroke-linecap="round" stroke-linejoin="round" mask="url(#node-cutouts)">
+    <path d="M459 352 768 190 1077 352" stroke-width="24"/>
+    <path d="M459 352v288l264 149 124-39 103 75-6-94c82-39 133-76 133-155V352" stroke-width="29"/>
+    <path d="M768 190v152M459 352l144 77m474-77-146 79M459 640l146-84" stroke-width="20"/>
+  </g>
+  <path fill="url(#base)" fill-rule="evenodd" d="M742 314q26-15 52 0l152 84q27 15 27 44v153q0 30-27 46l-156 78q-30 15-57 0l-139-79q-27-15-27-45V444q0-30 26-45Zm7 93-64 38q-20 11-20 31v82q0 20 18 30l67 38q17 10 36 0l66-38q19-10 19-30v-82q0-20-19-31l-66-38q-19-11-37 0Z"/>
+  <path fill="url(#face)" d="M742 314q26-15 52 0l152 84q27 15 27 44v93q-9-24-32-37l-155-91q-19-11-37 0l-155 94q-27 16-27 40v-97q0-30 26-45Z"/>
+  <path fill="url(#tail)" d="m744 621 95-57q8-5 16 0l163 102-94 54Z"/>
+  <path fill="#351dab" d="m924 719 94-53q-21 45-52 60l4 126q0 9-9 5L846 779l12-29 69 36Z"/>
+  <g fill="none" stroke="url(#node)" stroke-width="28">
+    <circle cx="768" cy="190" r="44"/><circle cx="459" cy="352" r="44"/>
+    <circle cx="1077" cy="352" r="44"/><circle cx="459" cy="640" r="43"/>
+    <circle cx="724" cy="789" r="36" stroke-width="24"/>
+  </g>
+</svg>

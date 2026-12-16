@@ -1,0 +1,31 @@
+{% extends 'chat/base.html' %}
+{% block title %}Оформление тарифа · AI-Agent{% endblock %}
+{% block content %}
+<main class="plans checkout">
+  <a href="{% url 'plans' %}">← Назад к тарифам</a>
+  <h1>Оформление тарифа «{{ label }}»</h1>
+  {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+  {% if price %}
+    <section class="card"><h2>ЮKassa</h2>
+      <p>Стоимость: <strong>{{ price }} ₽ за 30 дней</strong>. Автоматического продления нет.</p>
+      {% if yookassa_enabled %}
+        {% if yookassa_test %}<p class="notice">Подключён тестовый магазин ЮKassa. Реальных списаний нет.</p>{% endif %}
+        <p class="muted">Выберите карту, кошелёк ЮMoney или другой доступный способ на странице ЮKassa. AI-Agent не получает полные реквизиты.{% if save_methods %} Если ЮKassa предложит сохранение и вы согласитесь, способ можно будет выбрать при следующей покупке.{% endif %}</p>
+        <form method="post" class="billing-form">{% csrf_token %}<input type="hidden" name="channel" value="yookassa"><input type="hidden" name="intent" value="{{ payment_intent }}">
+          {% if saved_methods %}<label for="saved-method">Способ оплаты</label><div class="billing-controls"><select name="saved_method" id="saved-method"><option value="">Новый способ на странице ЮKassa</option>{% for method in saved_methods %}<option value="{{ method.id }}">{{ method.label }}</option>{% endfor %}</select></div><p class="muted">Выбор сохранённого способа и нажатие кнопки подтверждают разовое списание указанной суммы.</p>{% endif %}
+          <button class="primary">Оплатить {{ price }} ₽ через ЮKassa</button>
+        </form>
+      {% else %}<p class="muted">Оплата через ЮKassa пока не подключена.</p>{% endif %}
+    </section>
+    {% if local_card %}<section class="card"><h2>Тестовая карта</h2>{% include 'chat/payment_method.html' %}
+      {% if already_active %}<p class="pill">Тариф уже активен</p>
+      {% else %}<form class="billing-form" method="post">{% csrf_token %}<button class="primary"{% if subscription.demo_method != 'card' %} disabled{% endif %}>Активировать бесплатно тестовой картой</button></form>{% endif %}
+    </section>{% endif %}
+  {% else %}
+    <section class="card"><h2>Бесплатный тариф</h2>
+      {% if already_active %}<p class="pill">Тариф уже активен</p>
+      {% else %}<form method="post">{% csrf_token %}<button class="primary">Перейти на «Старт»</button></form>{% endif %}
+    </section>
+  {% endif %}
+</main>
+{% endblock %}

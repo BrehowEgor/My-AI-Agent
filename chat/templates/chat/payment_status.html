@@ -1,0 +1,17 @@
+{% extends 'chat/base.html' %}
+{% block title %}Статус платежа · AI-Agent{% endblock %}
+{% block content %}
+<main class="plans checkout">
+  <a href="{% url 'plans' %}">← Назад к тарифам</a>
+  <h1>Платёж за тариф «{{ payment.get_plan_display }}»</h1>
+  {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+  <section class="card">
+    <p>{{ payment.amount }} ₽ · <strong>{{ payment.get_status_display }}</strong>{% if payment.test %} · Тестовый магазин ЮKassa{% endif %}</p>
+    {% if payment.status == 'pending' %}
+      {% if payment.confirmation_url %}<p><a href="{{ payment.confirmation_url }}" rel="noreferrer">Перейти на страницу оплаты ЮKassa</a></p>{% endif %}
+      <form method="post">{% csrf_token %}<button class="primary">Проверить платёж</button></form>
+    {% elif payment.status == 'succeeded' %}<p class="success">ЮKassa подтвердила платёж.</p>
+    {% else %}<a href="{% url 'checkout' payment.plan %}">Вернуться к оформлению</a>{% endif %}
+  </section>
+</main>
+{% endblock %}

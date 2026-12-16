@@ -1,0 +1,25 @@
+FROM ai-agent:offline
+
+USER root
+
+# Keep the official llama.cpp binary and CUDA runtime on the same release.
+RUN set -eu; \
+    release='https://github.com/ggml-org/llama.cpp/releases/download/b13132'; \
+    mkdir -p /opt/nirs/llama-cuda; \
+    fetch_release() { \
+        curl --fail --silent --show-error --location --retry 3 --connect-timeout 20 --max-time 1800 \
+            -o /tmp/llama-cuda.tar.gz "$release/$1"; \
+        printf '%s  /tmp/llama-cuda.tar.gz\n' "$2" | sha256sum -c -; \
+        tar -xzf /tmp/llama-cuda.tar.gz -C /opt/nirs/llama-cuda --strip-components=1; \
+        rm /tmp/llama-cuda.tar.gz; \
+    }; \
+    fetch_release llama-b13132-bin-ubuntu-cuda-12.8-x64.tar.gz bacf304de36f0c606f18c9d68a211365c3c9f238f2ff157c1c8adaf57e27a330; \
+    fetch_release cudart-llama-b13132-bin-ubuntu-cuda-12.8-x64.tar.gz 1bc9525a3df676369a8ab0dfd1e5978002f27b2da272af70e2fc0259f19f90cc; \
+    test -x /opt/nirs/llama-cuda/llama-server
+
+ENV LLAMA_SERVER_PATH=/opt/nirs/llama-cuda/llama-server \
+    LD_LIBRARY_PATH=/opt/nirs/llama-cuda:/opt/nirs/llama-cuda/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/lib/wsl/lib \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+    NIRS_NGL=99
+
+USER app

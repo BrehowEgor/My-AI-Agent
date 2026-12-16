@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!Dockerfile.cuda
+!requirements.txt
+!manage.py
+!settings.py
+!chat/
+!chat/**
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/*.gguf
+**/*.sqlite3*
+**/*.log

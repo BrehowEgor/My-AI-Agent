@@ -1,0 +1,5 @@
+Django>=5.2,<5.3
+httpx>=0.28,<1
+langchain-openai>=1,<2
+langgraph>=1,<2
+Pillow>=11,<14

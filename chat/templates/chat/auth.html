@@ -1,0 +1,14 @@
+{% extends 'chat/base.html' %}
+{% block content %}
+<main class="auth card">
+  <p class="eyebrow">ЛОКАЛЬНЫЙ AI-АССИСТЕНТ</p>
+  <h1>{% if signup %}Создать аккаунт{% else %}Войти в аккаунт{% endif %}</h1>
+  <p class="muted">Сохраняйте историю диалогов с AI-Agent в аккаунте.</p>
+  <form method="post">{% csrf_token %}{{ form.as_p }}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="primary">{% if signup %}Зарегистрироваться{% else %}Войти{% endif %}</button>
+  </form>
+  <p class="muted">{% if signup %}Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>{% else %}Нет аккаунта? <a href="{% url 'register' %}">Зарегистрироваться</a>{% endif %}</p>
+  <a href="{% url 'home' %}">Продолжить без входа</a>
+</main>
+{% endblock %}

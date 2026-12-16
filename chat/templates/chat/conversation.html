@@ -1,0 +1,103 @@
+{% extends 'chat/base.html' %}
+{% load dev_static %}
+{% block content %}
+<div class="layout">
+  <aside class="sidebar">
+    {% if guest %}
+    <form method="post" action="{% url 'clear_guest' %}">{% csrf_token %}<button class="primary">＋ Новый чат</button></form>
+    <h2 class="eyebrow">ГОСТЕВОЙ РЕЖИМ</h2>
+    <p class="muted guest-note">Этот диалог доступен только в текущей сессии и не переносится в аккаунт.</p>
+    <p class="guest-note"><a href="{% url 'register' %}">Создать аккаунт</a></p>
+    {% else %}
+    <form method="post" action="{% url 'new_chat' %}">{% csrf_token %}<button class="primary">＋ Новый чат</button></form>
+    <h2 class="eyebrow">ИСТОРИЯ</h2>
+    <ul class="threads">
+      {% for thread in threads %}
+      <li class="thread-row" data-thread data-delete-url="{% url 'delete_chat' thread.id %}"{% if can_export %} data-export-url="{% url 'export_chat' thread.id %}"{% endif %}>
+        <a href="{% url 'conversation' thread.id %}"{% if chat.id == thread.id %} aria-current="page"{% endif %}>{{ thread.title }}</a>
+        <button type="button" class="thread-options quiet" data-thread-options aria-label="Действия для чата: {{ thread.title }}" aria-controls="thread-actions" aria-expanded="false">⋯</button>
+      </li>
+      {% empty %}<li class="muted">Здесь появятся ваши диалоги.</li>{% endfor %}
+    </ul>
+    {% endif %}
+  </aside>
+  <main class="conversation">
+    <div class="chatbar"><span class="pill">{{ plan_label }}</span>{% if automatic_search %}<a class="pill" href="{% url 'search_settings' %}">Автопоиск: вкл.</a>{% endif %}</div>
+    <div class="history">
+    {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+    {% if automatic_search is None and not chat %}
+    <section class="notice" aria-labelledby="automatic-search-title">
+      <strong id="automatic-search-title">Разрешить автопоиск?</strong>
+      <p>AI-Agent сам будет искать свежие сведения. Если поиск нужен, текст текущего запроса отправится в Brave Search. История и вложения не отправляются. Выбор можно изменить в <a href="{% url 'search_settings' %}">настройках</a>.</p>
+      {% include 'chat/automatic_search_form.html' with from_chat=True %}
+    </section>
+    {% endif %}
+    {% if chat or entries %}
+      {% for entry in entries %}
+      {% if entry.processing_steps %}<details class="request-progress"><summary>Этапы обработки</summary><ol>{% for step in entry.processing_steps %}<li>{{ step }}</li>{% endfor %}</ol></details>{% endif %}
+      <article class="message {{ entry.role }}"><div class="author">{{ entry.get_role_display }}{% if entry.model_label %} · {{ entry.model_label }}{% endif %}</div><div class="text">{{ entry.text }}</div>
+        {% if entry.search_sources %}<details class="search-sources"><summary>Источники поиска</summary><ol>{% for source in entry.search_sources %}<li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.title }}</a></li>{% endfor %}</ol></details>{% endif %}
+        {% if entry.attachment %}{% url 'attachment_content' entry.attachment.pk as attachment_url %}<a class="attachment" href="{{ attachment_url }}">{% if entry.attachment.is_image %}<img src="{{ attachment_url }}" alt="{{ entry.attachment.name }}" loading="lazy">{% endif %}{{ entry.attachment.name }}</a>{% endif %}
+        {% if entry.text %}<button type="button" class="quiet copy-message" data-copy-message title="Копировать сообщение" aria-label="Копировать сообщение">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></svg>
+          <svg class="copy-check" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+        </button>{% endif %}
+      </article>{% endfor %}
+    {% else %}
+      <section class="intro"><img class="brand-logo" src="{% dev_static 'chat/logo.svg' %}" width="64" height="64" alt=""><h1>Чем помочь?</h1><p class="muted">Попросите написать текст, объяснить тему или сделать расчёт. AI-Agent работает на этом компьютере.</p></section>
+    {% endif %}
+    </div>
+    <template data-progress-template><details class="request-progress" open><summary>Обработка запроса</summary><ol role="log" aria-label="Этапы текущего запроса"></ol></details></template>
+    <div class="compose-wrap">
+      {% if error %}<p role="alert" class="notice error">{{ error }}</p>{% endif %}
+      {% if not model_choices %}<p class="notice">Модели не найдены. Положите файл .gguf в папку models внутри NIRS_DIR и обновите страницу.</p>{% else %}
+      <form class="composer" method="post" enctype="multipart/form-data" data-compose data-preload="{% url 'preload_model' %}" data-progress-url="{% url 'generation_progress' %}">{% csrf_token %}
+        <label class="sr-only" for="prompt">Сообщение для AI-Agent</label>
+        <textarea name="prompt" id="prompt" rows="1" placeholder="Напишите сообщение…">{{ prompt }}</textarea>
+        {% if detailed_allowed %}<label class="mode"><input type="checkbox" name="mode" value="detailed"{% if detailed %} checked{% endif %}> Развёрнутый ответ <span class="pill">Про</span></label>{% endif %}
+        <div class="compose-controls">
+          <div class="compose-tools">
+            <label for="attachment" class="quiet attachment-picker" title="Прикрепить файл или изображение"><span aria-hidden="true">＋</span><span class="sr-only">Прикрепить файл или изображение</span></label>
+            <input id="attachment" type="file" name="attachment" class="sr-only" accept=".txt,.md,.csv,.json,.log,.png,.jpg,.jpeg,.webp,.gif">
+            <div class="billing-controls model-picker">
+              <div class="model-choice"><label for="model" class="sr-only">Модель</label>
+                <select id="model" name="model">{% for key, name in model_choices %}<option value="{{ key }}"{% if key == selected_model %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+                <span class="muted model-status" data-model-status role="status">{% if model_device %}Готова · {{ model_device }}{% else %}Загрузится при отправке сообщения{% endif %}</span>
+              </div>
+              <button type="button" class="quiet" data-model-settings>Настройки</button>
+            </div>
+            <span class="search-control" data-search-control title="{% if search_configured %}Проверка сети…{% else %}Поиск не настроен{% endif %}"><button type="button" class="quiet" data-search{% if search_configured %} data-search-url="{% url 'search_status' %}"{% endif %} aria-pressed="false" disabled>Search</button></span>
+            <input type="hidden" name="search" value="0">
+            <button type="button" class="quiet" data-thinking aria-pressed="false" disabled>DeepThink</button>
+            <input type="hidden" name="thinking" value="0">
+          </div>
+          <div class="send-control">
+            <button class="primary send-button" type="submit" aria-label="Отправить сообщение">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+            </button>
+            <span class="send-tooltip" aria-hidden="true">Отправить сообщение</span>
+          </div>
+        </div>
+        <div class="attachment-chip" hidden><span data-filename></span><button class="quiet" type="button" data-remove aria-label="Убрать вложение">×</button></div>
+        <div class="muted compose-status" data-status role="status"></div>
+      </form>
+      {% endif %}
+    </div>
+  </main>
+</div>
+{% if not guest %}<div id="thread-actions" class="thread-menu" data-thread-menu aria-label="Действия с чатом" hidden>
+  {% if can_export %}<a data-thread-export href="{% url 'home' %}">Скачать TXT</a>{% endif %}
+  <form method="post" data-delete>{% csrf_token %}<button type="submit">Удалить чат</button></form>
+</div>{% endif %}
+<dialog class="card model-dialog" data-model-dialog aria-labelledby="model-settings-title">
+  <h2 id="model-settings-title">Настройки модели</h2>
+  <div class="model-range"><label for="context-slider">Размер контекста</label><output for="context-slider" data-value="context"></output><input type="range" id="context-slider" data-slider="context"></div>
+  <div class="model-range"><label for="layers-slider">Слоёв на GPU</label><output for="layers-slider" data-value="layers"></output><input type="range" id="layers-slider" data-slider="layers" min="0" step="1"></div>
+  <div class="model-range"><label for="speed-slider">Приоритет скорости</label><output for="speed-slider" data-value="speed"></output><input type="range" id="speed-slider" data-slider="speed" min="0" max="100" step="1"></div>
+  <p class="muted model-hint">Приоритет скорости подбирает число слоёв на GPU и потоков CPU при выбранном контексте. Размер контекста меняется только его собственным ползунком. Оценка не выражена в токенах/с.</p>
+  <p class="notice model-memory" data-memory role="status"></p>
+  <div class="compose-tools"><button type="button" class="quiet" data-settings-reset>По умолчанию</button><button type="button" class="quiet" data-settings-cancel>Отмена</button><button type="button" class="primary" data-settings-apply>Применить и загрузить</button></div>
+</dialog>
+{{ model_controls|json_script:'model-control-data' }}
+<script src="{% dev_static 'chat/site.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,6 @@
+<form class="compose-tools" method="post" action="{% url 'search_settings' %}">
+  {% csrf_token %}
+  {% if from_chat %}<input type="hidden" name="from_chat" value="1">{% endif %}
+  <button class="primary" name="automatic" value="on">Разрешить автопоиск</button>
+  <button class="quiet" name="automatic" value="off">Только ручной Search</button>
+</form>

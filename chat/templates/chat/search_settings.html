@@ -1,0 +1,17 @@
+{% extends 'chat/base.html' %}
+{% block title %}Настройки · AI-Agent{% endblock %}
+{% block content %}
+<main class="plans">
+  <a href="{% url 'home' %}">← Назад к чату</a>
+  <h1>Настройки</h1>
+  {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+  <section class="card">
+    <h2>Автопоиск</h2>
+    <p class="notice">Здесь можно в любой момент разрешить автоматический поиск или оставить только ручную кнопку Search.</p>
+    <p>Текущий режим: <strong>{% if automatic_search %}Автопоиск включён{% else %}Только ручной поиск{% endif %}</strong></p>
+    <p>Если автопоиск включён, AI-Agent может отправить текст текущего вопроса в Brave Search, например, если вы просите новости за сегодня или актуальный курс. История и вложения не отправляются. Если поиск недоступен, AI-Agent ответит локально и сообщит об этом.</p>
+    {% if not search_configured %}<p class="muted">Поисковый сервис пока не настроен. Ваш выбор сохранится, но поиск заработает только после подключения сервиса.</p>{% endif %}
+    {% include 'chat/automatic_search_form.html' %}
+  </section>
+</main>
+{% endblock %}

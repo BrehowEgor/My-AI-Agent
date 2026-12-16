@@ -1,0 +1,26 @@
+services:
+  ai-agent:
+    image: ai-agent:offline
+    platform: linux/amd64
+    pull_policy: never
+    environment:
+      AI_AGENT_DOCKER_LOCAL_TEST_CARD: "${AI_AGENT_DOCKER_LOCAL_TEST_CARD:-1}"
+      BRAVE_SEARCH_API_KEY: "${BRAVE_SEARCH_API_KEY:-}"
+      YOOKASSA_SHOP_ID: "${YOOKASSA_SHOP_ID:-}"
+      YOOKASSA_SECRET_KEY: "${YOOKASSA_SECRET_KEY:-}"
+      YOOKASSA_TEST_MODE: "1"
+      YOOKASSA_RETURN_ORIGIN: "${YOOKASSA_RETURN_ORIGIN:-http://127.0.0.1:${AI_AGENT_PORT:-8000}}"
+      YOOKASSA_SAVE_METHODS: "${YOOKASSA_SAVE_METHODS:-0}"
+    ports:
+      - "127.0.0.1:${AI_AGENT_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${MODELS_DIR:-./models}
+        target: /opt/nirs/models
+        read_only: true
+        bind:
+          create_host_path: false
+      - ai_agent_data:/data
+
+volumes:
+  ai_agent_data:

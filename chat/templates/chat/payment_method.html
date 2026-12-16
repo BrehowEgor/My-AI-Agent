@@ -1,0 +1,13 @@
+<p class="muted">Тестовая карта работает только локально. Списаний нет, реальные реквизиты не нужны.</p>
+{% if subscription.demo_method == 'card' %}<p><span class="pill">{{ subscription.get_demo_method_display }}</span></p>{% else %}
+<form class="billing-form" action="{% url 'payment_method' %}" method="post">{% csrf_token %}
+  {% if plan %}<input type="hidden" name="plan" value="{{ plan }}">{% endif %}
+  <button class="quiet" name="method" value="card">Добавить тестовую карту •••• 4242</button>
+</form>
+{% endif %}
+{% if subscription.demo_method %}
+<form class="billing-form" action="{% url 'payment_method' %}" method="post">{% csrf_token %}
+  {% if plan %}<input type="hidden" name="plan" value="{{ plan }}">{% endif %}
+  <button class="quiet" name="method" value="">Удалить способ оплаты</button>
+</form>
+{% endif %}

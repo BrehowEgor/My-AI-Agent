@@ -1,0 +1,6 @@
+services:
+  ai-agent:
+    image: ai-agent:cuda
+    gpus: all
+    environment:
+      NIRS_NGL: "${NIRS_NGL:-99}"

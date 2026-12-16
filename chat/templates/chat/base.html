@@ -1,0 +1,19 @@
+{% load dev_static %}<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AI-Agent{% endblock %}</title>
+<link rel="stylesheet" href="{% dev_static 'chat/site.css' %}">
+<link rel="icon" type="image/svg+xml" href="{% dev_static 'chat/logo.svg' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{% url 'home' %}"><img class="brand-logo" src="{% dev_static 'chat/logo.svg' %}" width="32" height="32" alt=""> AI-Agent</a>
+  <nav aria-label="Аккаунт"><a href="{% url 'plans' %}">Тарифы</a><a href="{% url 'search_settings' %}">Настройки</a>
+    {% if user.is_authenticated %}<span class="account">{{ user.username }}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Выйти</button></form>
+    {% else %}<a class="quiet" href="{% url 'login' %}">Войти</a>{% endif %}
+  </nav>
+</header>
+{% block content %}{% endblock %}
+</body>
+</html>

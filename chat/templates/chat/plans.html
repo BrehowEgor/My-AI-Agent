@@ -1,0 +1,42 @@
+{% extends 'chat/base.html' %}
+{% load dev_static %}
+{% block title %}Тарифы · AI-Agent{% endblock %}
+{% block content %}
+<main class="plans">
+  <a href="{% url 'home' %}">← Назад к чату</a>
+  <h1>Тарифы</h1>
+  <p class="muted">Количество ответов не ограничено. Платные тарифы действуют 30 дней, без автоматического продления.</p>
+  {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+  <div class="plan-grid">
+  {% for key, name, price in cards %}
+    <section class="card plan {% if key == active %}active{% endif %}" data-plan-card>
+      <h2><button type="button" class="plan-highlight" data-plan-highlight aria-pressed="false" aria-label="Выделить тариф «{{ name }}»">{{ name }}</button></h2><p class="price">{{ price }} ₽ <small>/ мес.</small></p>
+      <ul class="features"><li>Безлимитные ответы</li><li>История в аккаунте</li>
+      {% if key != 'start' %}<li>Экспорт диалогов в TXT</li>{% endif %}
+      {% if key == 'pro' %}<li>Режим развёрнутых ответов</li>{% endif %}</ul>
+      {% if key == active %}<span class="pill">Текущий тариф</span>
+      {% else %}<a class="primary" href="{% url 'checkout' key %}">Выбрать тариф</a>{% endif %}
+    </section>
+  {% endfor %}
+  </div>
+  {% if user.is_authenticated %}
+  <div class="billing-grid">
+    <section class="card"><h2>Способы оплаты</h2>
+      {% if yookassa_enabled %}<p>Карта и кошелёк — на защищённой странице ЮKassa.</p>{% else %}<p class="muted">Оплата через ЮKassa пока не подключена.</p>{% endif %}
+      {% for method in saved_methods %}<form class="billing-form billing-controls" method="post" action="{% url 'remove_saved_payment' method.pk %}">{% csrf_token %}<span class="pill">{{ method.label }}</span><button class="quiet">Удалить</button></form>{% endfor %}
+      {% if local_card %}{% include 'chat/payment_method.html' %}{% endif %}
+    </section>
+    <section class="card"><h2>История операций</h2>
+      <ul class="receipts">{% for payment in real_purchases %}
+        <li><a href="{% url 'payment_status' payment.pk %}">{{ payment.get_plan_display }} · {{ payment.amount }} ₽</a><br><span class="muted">{{ payment.get_status_display }}{% if payment.test %} · Тест ЮKassa{% endif %}</span></li>
+      {% endfor %}
+      {% if local_card %}{% for purchase in purchases %}
+        <li><strong>{{ purchase.get_plan_display }}</strong><br><span class="muted">{{ purchase.created_at|date:'d.m.Y H:i' }} UTC · {{ purchase.get_method_display }} · Списание: 0 ₽</span></li>
+      {% endfor %}{% endif %}
+      {% if not real_purchases and not purchases %}<li class="muted">Операций пока нет.</li>{% endif %}</ul>
+    </section>
+  </div>
+  {% else %}<p class="notice">Чат доступен без аккаунта. Для оформления тарифа <a href="{% url 'login' %}?next={% url 'plans' %}">войдите</a> или <a href="{% url 'register' %}">зарегистрируйтесь</a>.</p>{% endif %}
+</main>
+<script src="{% dev_static 'chat/plans.js' %}" defer></script>
+{% endblock %}
