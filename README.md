@@ -19,6 +19,8 @@
 | **CUDA** (`ai-agent:cuda`)   | Linux x86‑64 или Windows x86‑64 с Docker Desktop и WSL 2                    | Docker Compose 2.30+, совместимая NVIDIA GPU и драйвер для CUDA 12.8; на Linux также NVIDIA Container Toolkit, на Windows — поддержка CUDA в WSL 2. |
 
 [Скачать AI-Agent — CPU](https://github.com/BrehowEgor/My-AI-Agent/releases/download/v1.0.0/ai-agent-cpu.zip)
+[Скачать AI-Agent — CUDA](https://github.com/BrehowEgor/My-AI-Agent/releases/download/v1.0.0/ai-agent-cuda.zip)
+
 ### 1. Подготовьте папку запуска
 
 Распакуйте комплект CPU **или** CUDA в отдельную папку. Внутри должны быть `.env.example`, `compose.yaml` и соответствующий архив `.tar`. В CUDA-комплекте также нужен `compose.cuda.yaml`. Архив `.tar` вручную не распаковывайте.
